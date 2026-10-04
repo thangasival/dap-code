@@ -1,0 +1,6 @@
+data/olist/
+data/*.zip
+work/
+results/
+figures/
+__pycache__/

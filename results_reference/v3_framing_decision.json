@@ -1,0 +1,9 @@
+{
+ "rxe_vs_dap": -0.4584355819048924,
+ "ci": [
+  -1.0404636365273627,
+  0.03036476090502374
+ ],
+ "any_deployable_sig_better": false,
+ "framing": "re-scoped"
+}

@@ -1,0 +1,45 @@
+{
+ "written_at": "2026-10-02T13:08:14",
+ "status": "written before any decision-level evaluation on confirmatory folds",
+ "folds": {
+  "development": [
+   "2017-07-01",
+   "2017-08-01",
+   "2017-09-01",
+   "2017-10-01"
+  ],
+  "confirmatory": [
+   "2017-11-01",
+   "2017-12-01",
+   "2018-01-01",
+   "2018-02-01",
+   "2018-03-01",
+   "2018-04-01",
+   "2018-05-01",
+   "2018-06-01",
+   "2018-07-01",
+   "2018-08-01"
+  ],
+  "window": "test = one calendar month of hand-offs; validation = 45 days ending 31 days before test start; training = 2017-01-01 to validation start; labels used only if promised date + 1 day <= test start"
+ },
+ "base_parameters": {
+  "bH": 0.05,
+  "bI": 0.02,
+  "cI": 5.55,
+  "cH": 3.0,
+  "delta": 0.5,
+  "qbar_pos": 0.9,
+  "qbar_neg": 0.9,
+  "kappa": 0.05,
+  "z": 0.5,
+  "S": 20,
+  "exposure": "freight + 0.15*price + 20"
+ },
+ "pipeline_selection": "On development folds only: choose predictor in {lr, rf, gbm} x level correction in {none, riu (28-day recent intercept update), em (7-day Saerens EM)} minimising pooled DAP loss; tune reserved share r in {0.25,0.5,0.75} for the reserved-share decoupled planner by its own pooled loss. The chosen predictions feed every policy.",
+ "primary_comparison": "Pooled confirmatory-fold loss, DAP (exact MILP, buffered) vs risk x exposure review; weekly moving-block bootstrap (block 7 days, B=1000, seed 0); Holm adjustment across the deployable comparators within the main table.",
+ "framing_rule": {
+  "optimiser_framing_if": "DAP pooled loss < risk x exposure loss with the 95% block-bootstrap CI of (R x E - DAP)/DAP entirely above 0, AND no deployable policy significantly better than the DAP after Holm adjustment",
+  "otherwise": "re-scoped framing: consequence-aware review (DAP or R x E) vs uncertainty-based review is the main finding; DAP presented as normative benchmark and pricing tool"
+ },
+ "secondary": "Report the same comparison at reviewer accuracy qbar = 0.75 (near model-level), per fold, per event period, and averaged across the three predictors."
+}
