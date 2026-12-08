@@ -1,5 +1,9 @@
 """Step 8: Figures 1-7 from the CSV results (run after steps 5, 6 and 9).
 
+Revision 1 (D3AI minor revision): Figure 1 cites Equations (1a)-(1c); Figure 3 label and legend moved off the data;
+Figure 4b y-range extended so the legend clears the data; Figure 5 shadow price shown to two decimals (11.45 BRL);
+Figure 6c title gives the unit of the review cost. No data, computation or caption changed.
+
 Each figure is written to figures/Figure_<n>.{png,tif,eps,svg,pdf} at the journal's full text width.
 """
 import os, sys
@@ -33,7 +37,7 @@ def box(x, y, wd, ht, txt, fc, ec, tc="k", fs=7):
     ax.text(x+wd/2, y+ht/2, txt, ha="center", va="center", fontsize=fs, color=tc)
 box(0.8, 11, 16, 10, "Order at carrier\nhand-off $x_i$\n(features known\nat hand-off)", "#F3F3F3", "#777777")
 box(20.6, 11, 15.5, 10, "Calibrated risk $\\hat p_i$\nand epistemic\nuncertainty $u_i$", "#E8F1F8", C["dap"])
-box(39.2, 10, 18.6, 12, "Expected losses\n$\\ell_{iC}, \\ell_{iA}, \\ell_{iH}$\n(exposure $E_i$, costs,\nreviewer accuracy)", "#E8F1F8", C["dap"])
+box(39.2, 9, 18.6, 14, "Expected losses\n$\\ell_{iC}, \\ell_{iA}, \\ell_{iH}$\n(Equations 1a–1c:\nexposure $E_i$, costs,\nreviewer accuracy)", "#E8F1F8", C["dap"])
 box(61, 6.5, 20.5, 19, "Decision-Authority Program\n(0–1 program, daily)\nreview capacity $B_H$\nintervention capacity $B_I$;\nreview-triggered\ninterventions use $B_I$", "#E8F1F8", C["dap"], fs=6.6)
 for x0, x1 in [(17.5, 20.0), (36.8, 38.6), (58.5, 60.4)]: ax.annotate("", (x1, 16), (x0, 16), arrowprops=dict(arrowstyle="->", lw=1.1))
 for y, txt, fc, tc in [(26, "AI-continue", "#DDDDDD", "k"), (15, "AI-intervene", C["pe"], "k"), (4, "Human review", C["dap"], "w")]:
@@ -76,11 +80,11 @@ g = MM[(MM.model == "rf") & (MM["corr"] == "none")].sort_values("fold"); b.plot(
 g = MM[(MM.model == "rf") & (MM["corr"] == "riu")].sort_values("fold"); b.plot(x, g.citl*100, marker="s", ms=2.6, ls="--", color=C["pe"], label="Random forest + intercept update", zorder=3)
 for a in ax:
     a.axvspan(-0.5, 3.5, color=C["dev"], lw=0, zorder=0); a.set_xticks(x); a.set_xticklabels(lab); a.set_xlabel("Test month (carrier hand-off)"); a.set_xlim(-0.6, len(x)-0.4)
-ax[0].text(1.5, 0.515, "development", ha="center", fontsize=6); ax[0].set_ylim(0.5, 0.9); ax[0].set_ylabel("AUROC")
+ax[0].text(1.5, 0.885, "development", ha="center", fontsize=6); ax[0].set_ylim(0.5, 0.9); ax[0].set_ylabel("AUROC")
 ax[0].set_title("Discrimination varies from month to month"); ax[0].legend(loc="lower right")
 b.axhline(0, color="k", lw=0.6); b.set_ylabel("Mean predicted − observed (pp)"); b.set_title("Level errors follow the shift since calibration")
 b.legend(loc="upper left", fontsize=6)
-b.set_ylim(-17, 24)
+b.set_ylim(-17, 38); b.set_yticks(range(-15, 26, 5))
 for i, l in enumerate("ab"): panel_letter(ax[i], l)
 fig.tight_layout(w_pad=1.2); save(fig, 3); plt.close(fig)
 
@@ -102,7 +106,7 @@ b = fig.add_subplot(gs[0, 1:]); conf = sorted(FR.fold.unique()); xs = np.arange(
 for p, col, mk, ls, lb in [(PE, C["pe"], "o", "-", "Risk × exposure review"), (CT, C["ct"], "s", "--", "Cost threshold (no review)")]:
     g = FR[FR.policy == p].sort_values("fold"); b.plot(xs, g.rel, marker=mk, ms=3, ls=ls, color=col, label=lb)
 b.set_xticks(xs); b.set_xticklabels(month_labels(conf)); b.set_ylabel("Loss vs DAP (%)"); b.set_xlabel("Test month")
-b.legend(loc="lower left", ncol=2, fontsize=6); b.set_title("The ranking changes from month to month"); b.set_ylim(-5.2, 3.6)
+b.legend(loc="lower left", ncol=2, fontsize=6); b.set_title("The ranking changes from month to month"); b.set_ylim(-6.6, 3.6)
 c = fig.add_subplot(gs[1, 1]); c.axhline(0, color=C["dap"], lw=1.1)
 c.fill_between(DO.ratio, DO.pe_lo, DO.pe_hi, color="#F6E2BC", lw=0); c.plot(DO.ratio, DO.pe, marker="o", ms=3, color=C["pe"])
 c.axvline(1, color="#888888", lw=0.6, ls=":"); c.set_xlabel("Mean predicted / observed"); c.set_ylabel("Risk × exposure\nvs DAP (%)")
@@ -123,7 +127,7 @@ for i, (col, title) in enumerate([("a_dap", "DAP"), ("a_margin", "Probability-ma
     iv = AS[AS[col] == 1]; a.scatter(iv.p, iv.E, s=2.6, color=C["pe"], marker="^", lw=0, label="AI: intervene")
     rv_ = AS[AS[col] == 2]; a.scatter(rv_.p, rv_.E, s=2.2, color=C["dap"], lw=0, label="Human review")
     pp = np.linspace(0.003, 1, 400); a.plot(pp, 5.55/(0.5*pp), color="k", lw=0.8, ls="--", label="Unpriced frontier $p^{\\dagger}$")
-    a.plot(pp, (5.55+lam_med)/(0.5*pp), color="k", lw=0.8, label=f"Priced frontier $p^{{\\ddagger}}$ (median $\\lambda_I$ = {lam_med:.1f} BRL)")
+    a.plot(pp, (5.55+lam_med)/(0.5*pp), color="k", lw=0.8, label=f"Priced frontier $p^{{\\ddagger}}$ (median $\\lambda_I$ = {lam_med:.2f} BRL)")
     a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(0.003, 1); a.set_ylim(15, 3000); a.set_xlabel("Predicted late probability $\\hat p$")
     a.set_title(title); a.xaxis.set_major_formatter(fmt); a.yaxis.set_major_formatter(fmt)
 ax[0].set_ylabel("Exposure $E$ (BRL)"); ax[1].set_yticklabels([])
@@ -161,7 +165,7 @@ for k, pl in enumerate(["rf_none", "rf_insample"]):          # necessary accurac
     qq = RG[(RG.planner == pl) & (RG.q == 0.9)].set_index("cH").loc[chs, "q_star"].values
     yy = (np.clip(qq, 0.575, 0.975)-0.6)/0.05
     ax[k].step(np.r_[np.arange(len(chs))-0.5, len(chs)-0.5], np.r_[yy, yy[-1]], where="post", color="k", lw=1.0, ls="--")
-im = heat(ax[2], A1.values, vmax, "Specificity $\\bar q^-$", "Sensitivity $\\bar q^+$", [f"{v:.2f}" for v in A1.columns], [f"{v:.2f}" for v in A1.index], "In-sample calibration, $c_H$ = 3")
+im = heat(ax[2], A1.values, vmax, "Specificity $\\bar q^-$", "Sensitivity $\\bar q^+$", [f"{v:.2f}" for v in A1.columns], [f"{v:.2f}" for v in A1.index], "In-sample calibration, $c_H$ = 3 BRL")
 cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.015); cb.set_label("No-review rule vs DAP (%)\n< 0: never reviewing is better", fontsize=6); cb.ax.tick_params(labelsize=6)
 cb.solids.set_rasterized(False); cb.solids.set_edgecolor("face")
 ax[0].legend(handles=[Line2D([], [], color="k", ls="--", lw=1.0, label="Necessary accuracy (Corollary 1)")], loc="upper center", bbox_to_anchor=(1.05, -0.24), fontsize=6)

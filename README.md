@@ -43,6 +43,19 @@ python scripts/s09_additional.py grid asym    # selected sections of step 9
 | 9 | `scripts/s09_additional.py` | Month-level inference and block lengths, calibration windows, development-fold table, setting correlations, reviewer grids for three planners, asymmetric reviewers, buffer sweep, execution-time fill, scenario parameters, informative intervention effect, conservative planner, outcome-consistent sample, exclusion of orders already late at hand-off, calibration spread experiment, calibration by exposure decile, 90-day intercept window, value-of-review shares, shadow prices by planner, per-policy pipeline selection (`results/v5_*.csv`) |
 | 8 | `scripts/s08_figures.py` | `figures/Figure_1`–`Figure_7` as SVG, EPS and PDF (pure vector, exactly 17.5 cm wide) and PNG and TIFF (600 dpi); every SVG is validated by `plotstyle.check_svg` (valid XML, text converted to outlines, no embedded raster images, no transparency, no time stamp) and the result is written to `figures/svg_check.csv` |
 
+### Regenerating the figures only (no data download needed)
+
+Step 8 reads only the CSV/JSON files in `results/`. To rebuild Figures 1–7 from the reference results without rerunning the pipeline:
+
+```
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+mkdir -p results && cp results_reference/* results/        # Windows: mkdir results & copy results_reference\* results\
+python run_all.py --only s08                              # or: python scripts/s08_figures.py
+```
+
+The figures are written to `figures/` and the SVG checks to `figures/svg_check.csv`.
+
 Manuscript tables and their source files:
 
 | Table | Source |
@@ -91,3 +104,7 @@ Model seed 7. Reviewer-draw seed 11 + fold index (common random numbers across p
 ## 8. Licence
 
 Choose and add a licence file before publishing the repository (for example MIT for the code). The Olist data keep their CC BY-NC-SA 4.0 licence.
+
+## 9. Revision history
+
+- **Revision 1 (D3AI minor revision, December 2026).** `scripts/s08_figures.py` only: Figure 1 cites Equations (1a)–(1c); the Figure 3a label and the Figure 3b legend no longer overlap the data; the Figure 4b y-range is extended so the legend clears the July 2018 point; the Figure 5 legend gives the median shadow price to two decimals (11.45 BRL), as in Table 2 and the text; the Figure 6c title gives the unit of the review cost. No data, model, simulation or table output changed.
